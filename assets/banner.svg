@@ -1,16 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="100%" xml:space="preserve">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 210" width="100%" xml:space="preserve">
   <defs>
-    <linearGradient id="pwn" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%"   stop-color="#00ffcc"/>
-      <stop offset="35%"  stop-color="#00bfff"/>
-      <stop offset="100%" stop-color="#c840eb"/>
-    </linearGradient>
-    <linearGradient id="sub" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%"   stop-color="#3a5f5f"/>
-      <stop offset="100%" stop-color="#5f3a7a"/>
-    </linearGradient>
-    <filter id="glow">
-      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+    <radialGradient id="bg" cx="50%" cy="50%" r="75%">
+      <stop offset="0%"   stop-color="#0d1a0d"/>
+      <stop offset="100%" stop-color="#040804"/>
+    </radialGradient>
+    <filter id="glow" x="-10%" y="-30%" width="120%" height="160%">
+      <feGaussianBlur stdDeviation="2.8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="softglow" x="-5%" y="-20%" width="110%" height="140%">
+      <feGaussianBlur stdDeviation="1.2" result="blur"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
@@ -19,28 +21,45 @@
   </defs>
 
   <!-- Background -->
-  <rect width="760" height="230" fill="#0d1117" rx="12"/>
-  <!-- Subtle border -->
-  <rect width="758" height="228" x="1" y="1" fill="none" stroke="#1a2a3a" stroke-width="1" rx="11"/>
+  <rect width="740" height="210" fill="url(#bg)" rx="10"/>
 
-  <!-- ASCII art with glow -->
+  <!-- Outer border glow -->
+  <rect x="1"   y="1"   width="738" height="208" fill="none"
+        stroke="#00ff41" stroke-width="1.5" stroke-opacity="0.15" rx="10"/>
+  <!-- Inner border -->
+  <rect x="6"   y="6"   width="728" height="198" fill="none"
+        stroke="#00ff41" stroke-width="0.5" stroke-opacity="0.08" rx="7"/>
+
+  <!-- Terminal prompt header -->
+  <text x="18" y="24" font-family="'Courier New',Courier,monospace" font-size="11"
+        fill="#00cc35" filter="url(#softglow)">root@kali:~#</text>
+  <text x="110" y="24" font-family="'Courier New',Courier,monospace" font-size="11"
+        fill="#00ff41" filter="url(#softglow)">./pwnbridge --start</text>
+
+  <!-- Separator line -->
+  <line x1="18" y1="31" x2="722" y2="31"
+        stroke="#00ff41" stroke-width="0.4" stroke-opacity="0.2"/>
+
+  <!-- ASCII Art — neon green with bloom glow -->
   <text font-family="'Courier New',Courier,monospace" font-size="13.5"
-        fill="url(#pwn)" filter="url(#glow)">
-    <tspan x="18" y="46"> ██████╗ ██╗    ██╗███╗   ██╗    ██████╗ ██████╗ ██╗██████╗  ██████╗ ███████╗</tspan>
-    <tspan x="18" dy="18">██╔══██╗██║    ██║████╗  ██║    ██╔══██╗██╔══██╗██║██╔══██╗██╔════╝ ██╔════╝</tspan>
-    <tspan x="18" dy="18">██████╔╝██║ █╗ ██║██╔██╗ ██║    ██████╔╝██████╔╝██║██║  ██║██║  ███╗█████╗  </tspan>
-    <tspan x="18" dy="18">██╔═══╝ ██║███╗██║██║╚██╗██║    ██╔══██╗██╔══██╗██║██║  ██║██║   ██║██╔══╝  </tspan>
-    <tspan x="18" dy="18">██║     ╚███╔███╔╝██║ ╚████║    ██████╔╝██║  ██║██║██████╔╝╚██████╔╝███████╗</tspan>
-    <tspan x="18" dy="18">╚═╝      ╚══╝╚══╝ ╚═╝  ╚═══╝    ╚═════╝ ╚═╝  ╚═╝╚═╝╚═════╝  ╚═════╝ ╚══════╝</tspan>
+        fill="#00ff41" filter="url(#glow)">
+    <tspan x="18" y="52">________                 ________       ______________</tspan>
+    <tspan x="18" dy="19">___  __ \__      ___________  __ )_________(_)_____  /______ _____</tspan>
+    <tspan x="18" dy="19">__  /_/ /_ | /| / /_  __ \_  __  |_  ___/_  /_  __  /__  __ `/  _ \</tspan>
+    <tspan x="18" dy="19">_  ____/__ |/ |/ /_  / / /  /_/ /_  /   _  / / /_/ / _  /_/ //  __/</tspan>
+    <tspan x="18" dy="19">/_/     ____/|__/ /_/ /_//_____/ /_/    /_/  \__,_/  _\__, / \___/</tspan>
+    <tspan x="18" dy="19">                                                     /____/</tspan>
   </text>
 
-  <!-- Divider line -->
-  <line x1="18" y1="190" x2="742" y2="190" stroke="url(#sub)" stroke-width="1" opacity="0.6"/>
+  <!-- Bottom separator -->
+  <line x1="18" y1="181" x2="722" y2="181"
+        stroke="#00ff41" stroke-width="0.4" stroke-opacity="0.2"/>
 
   <!-- Tagline -->
-  <text x="380" y="212"
-        font-family="'Courier New',Courier,monospace" font-size="11"
-        fill="url(#sub)" text-anchor="middle" letter-spacing="2.5">
-    AI-POWERED PENETRATION TESTING  ·  MODEL CONTEXT PROTOCOL
+  <text x="370" y="198"
+        font-family="'Courier New',Courier,monospace" font-size="10.5"
+        fill="#00cc35" text-anchor="middle" letter-spacing="2.5"
+        filter="url(#softglow)">
+    [ AI-POWERED PENETRATION TESTING · MODEL CONTEXT PROTOCOL ]
   </text>
 </svg>
