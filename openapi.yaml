@@ -1,0 +1,261 @@
+openapi: 3.1.0
+info:
+  title: kali-mcp — Kali Linux Penetration Testing API
+  description: >
+    REST API wrapping MCP tools that execute penetration testing commands on a
+    remote Kali Linux machine. For authorized security testing only.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: Local kali-mcp server (update to your server address)
+security:
+  - ApiKeyAuth: []
+paths:
+  /health:
+    get:
+      operationId: healthCheck
+      summary: Server health check
+      security: []
+      responses:
+        "200":
+          description: Server is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  activeSessions:
+                    type: integer
+                  activeSseSessions:
+                    type: integer
+
+  /mcp:
+    post:
+      operationId: mcpRequest
+      summary: Send a JSON-RPC 2.0 request to the MCP server
+      description: >
+        Implements the MCP Streamable HTTP transport. Send tool invocations as
+        JSON-RPC 2.0 requests. For ChatGPT MCP Connector: point directly at
+        this endpoint.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [jsonrpc, method, id]
+              properties:
+                jsonrpc:
+                  type: string
+                  enum: ["2.0"]
+                method:
+                  type: string
+                  example: tools/call
+                id:
+                  oneOf:
+                    - type: string
+                    - type: integer
+                params:
+                  type: object
+      responses:
+        "200":
+          description: JSON-RPC response
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Unauthorized (API key required)
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: Optional API key to secure the endpoint (set HTTP_API_KEY in .env)
+
+  schemas:
+    ToolCallResult:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+                enum: [text]
+              text:
+                type: string
+        isError:
+          type: boolean
+
+    # Tool parameter schemas for documentation purposes
+    NmapScanParams:
+      type: object
+      required: [target]
+      properties:
+        target:
+          type: string
+          description: IP address, hostname, or CIDR range
+        scan_type:
+          type: string
+          enum: [quick, service, os, full, stealth, udp]
+          default: quick
+        ports:
+          type: string
+          description: Port specification, e.g. "80,443" or "1-1024"
+        extra_args:
+          type: string
+          description: Additional nmap flags
+
+    NiktoScanParams:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+          format: uri
+        port:
+          type: integer
+        ssl:
+          type: boolean
+
+    SqlmapScanParams:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+          format: uri
+        data:
+          type: string
+        level:
+          type: integer
+          minimum: 1
+          maximum: 5
+          default: 1
+        risk:
+          type: integer
+          minimum: 1
+          maximum: 3
+          default: 1
+        dbms:
+          type: string
+          enum: [mysql, postgresql, mssql, oracle, sqlite, access]
+        dump:
+          type: boolean
+          default: false
+
+    GobusterScanParams:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+          format: uri
+        mode:
+          type: string
+          enum: [dir, dns, vhost]
+          default: dir
+        wordlist:
+          type: string
+          default: /usr/share/wordlists/dirb/common.txt
+        extensions:
+          type: string
+        threads:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 10
+
+    FfufFuzzParams:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+          description: URL with FUZZ keyword marking the injection point
+        wordlist:
+          type: string
+          default: /usr/share/wordlists/dirb/common.txt
+        filter_codes:
+          type: string
+        filter_size:
+          type: integer
+        threads:
+          type: integer
+          default: 40
+        method:
+          type: string
+          enum: [GET, POST, PUT, DELETE, HEAD]
+          default: GET
+
+    WhatwebParams:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+          format: uri
+        aggression:
+          type: integer
+          minimum: 1
+          maximum: 4
+          default: 1
+
+    HydraAttackParams:
+      type: object
+      required: [target, service]
+      properties:
+        target:
+          type: string
+        service:
+          type: string
+          enum: [ssh, ftp, telnet, smtp, pop3, imap, http-get, http-post-form,
+                 https-get, https-post-form, smb, rdp, vnc, mysql, postgres, mssql]
+        username:
+          type: string
+        username_list:
+          type: string
+        password:
+          type: string
+        password_list:
+          type: string
+          default: /usr/share/wordlists/rockyou.txt
+        port:
+          type: integer
+        threads:
+          type: integer
+          default: 16
+
+    MetasploitExecParams:
+      type: object
+      required: [module, options]
+      properties:
+        module:
+          type: string
+        options:
+          type: object
+          additionalProperties:
+            type: string
+        payload:
+          type: string
+        run_command:
+          type: string
+          enum: [run, exploit, check]
+          default: run
+
+    ShellExecParams:
+      type: object
+      required: [command]
+      properties:
+        command:
+          type: string
+        timeout_ms:
+          type: integer
