@@ -1,17 +1,6 @@
 <div align="center">
 
-```
- ██╗  ██╗ █████╗ ██╗     ██╗    ███╗   ███╗ ██████╗██████╗
- ██║ ██╔╝██╔══██╗██║     ██║    ████╗ ████║██╔════╝██╔══██╗
- █████╔╝ ███████║██║     ██║    ██╔████╔██║██║     ██████╔╝
- ██╔═██╗ ██╔══██║██║     ██║    ██║╚██╔╝██║██║     ██╔═══╝
- ██║  ██╗██║  ██║███████╗██║    ██║ ╚═╝ ██║╚██████╗██║
- ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝    ╚═╝     ╚═╝ ╚═════╝╚═╝
-```
-
-**AI-Powered Penetration Testing via Model Context Protocol**
-
-*Plug Claude Desktop · ChatGPT · Gemini CLI into your Kali Linux machine*
+![PwnBridge](./assets/banner.svg)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)
 ![MCP SDK](https://img.shields.io/badge/MCP_SDK-1.x-blueviolet)
@@ -26,16 +15,16 @@
 
 ---
 
-## What is kali-mcp?
+## What is PwnBridge?
 
-kali-mcp is a **Model Context Protocol (MCP) server** that bridges AI assistants to a Kali Linux machine over SSH. Ask Claude, ChatGPT, or Gemini to run a port scan, test for SQL injection, or perform a full SAST/DAST security assessment — the AI translates intent into commands, executes them on your Kali box, and streams back results with an audit trail.
+**PwnBridge** is a [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server that bridges AI assistants to a Kali Linux machine over SSH. Ask Claude, ChatGPT, or Gemini to run a port scan, test for SQL injection, or perform a full SAST/DAST security assessment — the AI translates intent into commands, executes them on your Kali box, streams back results, and keeps a full audit trail.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                                                                         │
 │   Claude Desktop ──── stdio ────┐                                       │
 │                                 │                                       │
-│   ChatGPT ──────── HTTP/SSE ───►│  kali-mcp  ──── SSH ────► Kali Linux │
+│   ChatGPT ──────── HTTP/SSE ───►│  PwnBridge ──── SSH ────► Kali Linux │
 │                                 │  (11 tools)                           │
 │   Gemini CLI ───── HTTP/SSE ───►│                                       │
 │                                 │                                       │
@@ -97,13 +86,12 @@ kali-mcp is a **Model Context Protocol (MCP) server** that bridges AI assistants
 
 - **Kali Linux** machine accessible over SSH (VM, VPS, or bare metal)
 - **Node.js 22+** on your local machine
-- **npm** or equivalent
 
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/1mr0-tech/simple-kali-mcp.git
-cd simple-kali-mcp
+git clone https://github.com/1mr0-tech/simple-kali-mcp.git pwnbridge
+cd pwnbridge
 npm install
 ```
 
@@ -138,15 +126,15 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
 ```json
 {
   "mcpServers": {
-    "kali-mcp": {
+    "pwnbridge": {
       "command": "node",
-      "args": ["/absolute/path/to/simple-kali-mcp/dist/index.js", "--stdio"]
+      "args": ["/absolute/path/to/pwnbridge/dist/index.js", "--stdio"]
     }
   }
 }
 ```
 
-Restart Claude Desktop. The 11 tools appear automatically.
+Restart Claude Desktop. All 11 tools appear automatically.
 
 ---
 
@@ -173,7 +161,7 @@ Add to `~/.gemini/settings.json`:
 ```json
 {
   "mcpServers": {
-    "kali": {
+    "pwnbridge": {
       "httpUrl": "http://your-server:3000/mcp",
       "headers": { "x-api-key": "your-key-here" }
     }
@@ -211,10 +199,9 @@ AI: "Run a SAST scan on /Users/me/projects/backend, project name backend-api"
 ```
 
 *Bandit is automatically skipped if no `.py` files are found.*
+*Graudit uses language auto-detection to target the right rule databases (e.g. `python,js,code`).*
 
-**Language auto-detection**: Graudit picks the right rule databases (e.g. `python,js,code`) instead of running all patterns against every language.
-
-### SAST Report Naming
+### Report Naming
 
 ```
 ~/kali-mcp-reports/
@@ -243,7 +230,7 @@ AI: "Run a full authenticated DAST scan on http://192.168.1.50, form login at /l
 | `basic` | Injects `Authorization: Basic <b64>` via ZAP Replacer |
 | `bearer` | Injects `Authorization: Bearer <token>` via ZAP Replacer |
 | `cookie` | Injects `Cookie: <value>` via ZAP Replacer |
-| `form` | Generates ZAP Automation Framework YAML, handles full login flow |
+| `form` | Generates ZAP Automation Framework YAML — full login flow |
 
 **What runs on Kali (parallel):**
 
@@ -256,7 +243,7 @@ AI: "Run a full authenticated DAST scan on http://192.168.1.50, form login at /l
   ~/kali-mcp-reports/dast/192.168.1.50/v001_20240115_103000_dast_full_form-auth.md
 ```
 
-### DAST Report Naming
+### Report Naming
 
 ```
 ~/kali-mcp-reports/
@@ -276,7 +263,7 @@ AI: "Run a full authenticated DAST scan on http://192.168.1.50, form login at /l
 | `SSH_HOST` | — | **Required.** Kali machine IP or hostname |
 | `SSH_PORT` | `22` | SSH port |
 | `SSH_USER` | — | **Required.** SSH username |
-| `SSH_PASSWORD` | — | SSH password (use key instead where possible) |
+| `SSH_PASSWORD` | — | SSH password (prefer key auth) |
 | `SSH_PRIVATE_KEY_PATH` | — | Path to private key — `~` is expanded |
 | `SSH_PASSPHRASE` | — | Passphrase for encrypted private key |
 | `HTTP_PORT` | `3000` | HTTP server port |
@@ -288,37 +275,34 @@ AI: "Run a full authenticated DAST scan on http://192.168.1.50, form login at /l
 | `SAST_TIMEOUT_MS` | `900000` | SAST scan timeout (15 min) |
 | `DAST_TIMEOUT_MS` | `1800000` | DAST scan timeout (30 min) |
 | `AUDIT_LOG_PATH` | `./logs/audit.log` | Local audit log file |
-| `KALI_REPORT_DIR` | `~/kali-mcp-reports` | Report directory on Kali machine |
+| `KALI_REPORT_DIR` | `~/kali-mcp-reports` | Report directory on Kali |
 
 ---
 
 ## Audit Logging
 
-Every command executed is logged with a full timestamp:
+Every command is logged with a full timestamp:
 
 ```json
 {"timestamp":"2024-01-15 10:30:00","level":"info","message":"COMMAND_EXECUTED",
  "tool":"nmap_scan","command":"nmap -T4 -F 192.168.1.1","target":"192.168.1.1"}
 ```
 
-Log file: `./logs/audit.log` (rotates at 50MB, keeps 5 files).
+Log: `./logs/audit.log` — rotates at 50MB, keeps 5 files.
 
 ---
 
 ## Server Commands
 
 ```bash
-# HTTP mode — ChatGPT / Gemini / any HTTP client
-npm run start:http       # or: node dist/index.js --http
+# HTTP mode — ChatGPT / Gemini
+npm run start:http
 
 # stdio mode — Claude Desktop (usually auto-launched)
-npm run start:stdio      # or: node dist/index.js --stdio
+npm run start:stdio
 
 # Health check
 curl http://localhost:3000/health
-
-# OpenAPI spec (for ChatGPT Custom Actions)
-curl http://localhost:3000/openapi.yaml
 ```
 
 ---
@@ -328,41 +312,11 @@ curl http://localhost:3000/openapi.yaml
 | Concern | Mitigation |
 |---------|------------|
 | Unauthorized access | Set `HTTP_API_KEY` before exposing port 3000 |
-| Credential theft | Use SSH key auth (`SSH_PRIVATE_KEY_PATH`) over password |
+| Credential theft | Use SSH key auth over password |
 | Command injection | Tool schemas use enums and typed params — only `shell_exec` accepts raw strings |
-| Audit trail | All commands logged with timestamp, tool name, target, and full command |
-| Source code exposure | SAST uploads code to Kali temporarily — deleted immediately after scan |
-| Network exposure | Restrict port 3000 at the firewall level; bind to `127.0.0.1` for local-only |
-
----
-
-## Troubleshooting
-
-**SSH connection fails:**
-```bash
-ssh -i ~/.ssh/id_rsa kali@192.168.1.100   # test connectivity manually
-```
-
-**Build errors:**
-```bash
-npm run build 2>&1
-```
-
-**Tool not appearing in Claude Desktop:**
-- Verify the absolute path in `claude_desktop_config.json`
-- Restart Claude Desktop after config changes
-- Check logs: `~/Library/Logs/Claude/` (macOS)
-
-**ZAP not found on Kali:**
-```bash
-apt install zaproxy   # on Kali
-```
-
-**Semgrep / Nuclei not found:**
-```bash
-pip install semgrep   # Semgrep
-apt install nuclei    # Nuclei
-```
+| Audit trail | All commands logged with timestamp, tool, target, and full command string |
+| Source code exposure | SAST uploads code temporarily — deleted immediately after scan |
+| Network exposure | Restrict port 3000 at firewall level; bind to `127.0.0.1` for local-only use |
 
 ---
 
@@ -370,20 +324,40 @@ apt install nuclei    # Nuclei
 
 | Tool | Install |
 |------|---------|
-| nmap | Pre-installed on Kali |
+| nmap | Pre-installed |
 | nikto | `apt install nikto` |
-| sqlmap | Pre-installed on Kali |
+| sqlmap | Pre-installed |
 | gobuster | `apt install gobuster` |
 | ffuf | `apt install ffuf` |
-| whatweb | Pre-installed on Kali |
-| hydra | Pre-installed on Kali |
-| metasploit | Pre-installed on Kali |
+| whatweb | Pre-installed |
+| hydra | Pre-installed |
+| metasploit | Pre-installed |
 | semgrep | `pip install semgrep` |
 | bandit | `pip install bandit` |
 | gitleaks | `apt install gitleaks` |
 | graudit | `apt install graudit` |
 | zaproxy | `apt install zaproxy` |
 | nuclei | `apt install nuclei` |
+
+---
+
+## Troubleshooting
+
+**SSH connection fails:**
+```bash
+ssh -i ~/.ssh/id_rsa kali@<host>
+```
+
+**Tool not appearing in Claude Desktop:**
+- Verify absolute path in `claude_desktop_config.json`
+- Restart Claude Desktop after config changes
+- Check logs: `~/Library/Logs/Claude/` (macOS)
+
+**ZAP / Nuclei / Semgrep not found:**
+```bash
+apt install zaproxy nuclei gitleaks graudit
+pip install semgrep bandit
+```
 
 ---
 
@@ -395,7 +369,6 @@ MIT — see [LICENSE](LICENSE) for details.
 
 <div align="center">
 
-**Built for authorized security professionals.**
-*Assess responsibly.*
+*Built for authorized security professionals. Assess responsibly.*
 
 </div>

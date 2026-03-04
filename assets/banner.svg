@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="100%" xml:space="preserve">
+  <defs>
+    <linearGradient id="pwn" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#00ffcc"/>
+      <stop offset="35%"  stop-color="#00bfff"/>
+      <stop offset="100%" stop-color="#c840eb"/>
+    </linearGradient>
+    <linearGradient id="sub" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#3a5f5f"/>
+      <stop offset="100%" stop-color="#5f3a7a"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="760" height="230" fill="#0d1117" rx="12"/>
+  <!-- Subtle border -->
+  <rect width="758" height="228" x="1" y="1" fill="none" stroke="#1a2a3a" stroke-width="1" rx="11"/>
+
+  <!-- ASCII art with glow -->
+  <text font-family="'Courier New',Courier,monospace" font-size="13.5"
+        fill="url(#pwn)" filter="url(#glow)">
+    <tspan x="18" y="46"> ██████╗ ██╗    ██╗███╗   ██╗    ██████╗ ██████╗ ██╗██████╗  ██████╗ ███████╗</tspan>
+    <tspan x="18" dy="18">██╔══██╗██║    ██║████╗  ██║    ██╔══██╗██╔══██╗██║██╔══██╗██╔════╝ ██╔════╝</tspan>
+    <tspan x="18" dy="18">██████╔╝██║ █╗ ██║██╔██╗ ██║    ██████╔╝██████╔╝██║██║  ██║██║  ███╗█████╗  </tspan>
+    <tspan x="18" dy="18">██╔═══╝ ██║███╗██║██║╚██╗██║    ██╔══██╗██╔══██╗██║██║  ██║██║   ██║██╔══╝  </tspan>
+    <tspan x="18" dy="18">██║     ╚███╔███╔╝██║ ╚████║    ██████╔╝██║  ██║██║██████╔╝╚██████╔╝███████╗</tspan>
+    <tspan x="18" dy="18">╚═╝      ╚══╝╚══╝ ╚═╝  ╚═══╝    ╚═════╝ ╚═╝  ╚═╝╚═╝╚═════╝  ╚═════╝ ╚══════╝</tspan>
+  </text>
+
+  <!-- Divider line -->
+  <line x1="18" y1="190" x2="742" y2="190" stroke="url(#sub)" stroke-width="1" opacity="0.6"/>
+
+  <!-- Tagline -->
+  <text x="380" y="212"
+        font-family="'Courier New',Courier,monospace" font-size="11"
+        fill="url(#sub)" text-anchor="middle" letter-spacing="2.5">
+    AI-POWERED PENETRATION TESTING  ·  MODEL CONTEXT PROTOCOL
+  </text>
+</svg>
